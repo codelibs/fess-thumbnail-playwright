@@ -1,25 +1,25 @@
 # Fess Thumbnail Playwright Plugin
 
 [![Java CI with Maven](https://github.com/codelibs/fess-thumbnail-playwright/actions/workflows/maven.yml/badge.svg)](https://github.com/codelibs/fess-thumbnail-playwright/actions/workflows/maven.yml)
-[![Maven Central](https://maven-badges.herokuapp.com/maven-central/org.codelibs.fess/fess-thumbnail-playwright/badge.svg)](https://maven-badges.herokuapp.com/maven-central/org.codelibs.fess/fess-thumbnail-playwright)
+[![Maven Repository](https://img.shields.io/badge/Maven-maven.codelibs.org-blue)](https://maven.codelibs.org/release/org/codelibs/fess/fess-thumbnail-playwright/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 
-A powerful thumbnail generation plugin for [Fess](https://fess.codelibs.org/) that uses Microsoft Playwright to capture high-quality screenshots of web pages for search result thumbnails.
+A thumbnail generation plugin for [Fess](https://fess.codelibs.org/) that uses Microsoft Playwright to take screenshots of web pages for search result thumbnails.
 
 ## Features
 
-- **High-Quality Screenshots**: Generates accurate web page thumbnails using real browser rendering
+- **Browser Rendering**: Generates thumbnails from web pages rendered in a real browser
 - **Multi-Browser Support**: Supports Chromium, Firefox, and WebKit engines
-- **Intelligent Content Filtering**: Only processes HTML content to optimize performance
+- **Content Filtering**: Only HTML content gets a thumbnail
 - **Configurable Viewport**: Customizable browser viewport dimensions for consistent thumbnail sizing
 - **Thread-Safe Operations**: Synchronized screenshot generation for reliable concurrent processing
-- **Flexible Image Processing**: Automatic resizing and cropping to fit specified dimensions while maintaining aspect ratio
-- **Resource Management**: Efficient browser resource management with timeout protection
+- **Image Processing**: Automatic resizing and cropping to fit specified dimensions while maintaining aspect ratio
+- **Resource Management**: Browser resources are closed with a timeout
 
 ## Requirements
 
 - **Java**: 21 or higher
-- **Fess**: 15.0 or higher
+- **Fess**: use the plugin release with the same major.minor version as your Fess (for example 15.10.x for Fess 15.10)
 - **Maven**: 3.6 or higher (for building from source)
 
 ## Installation
@@ -41,9 +41,9 @@ afterwards: the components this plugin contributes are read when the DI containe
 
 Or install the jar by hand:
 
-### Method 1: Using Maven Central (Recommended)
+### Method 1: Download from the CodeLibs Maven Repository
 
-1. Download the latest JAR from [Maven Central](https://repo1.maven.org/maven2/org/codelibs/fess/fess-thumbnail-playwright/)
+1. Download the JAR that matches your Fess version from [maven.codelibs.org](https://maven.codelibs.org/release/org/codelibs/fess/fess-thumbnail-playwright/)
 
 2. Place the JAR file in your Fess plugins directory:
    ```bash
@@ -97,18 +97,18 @@ Once installed, the plugin automatically integrates with Fess's thumbnail genera
 
 The plugin supports three browser engines:
 
-- **Chromium** (default): Best compatibility and performance
+- **Chromium** (default)
 - **Firefox**: Alternative rendering engine
 - **WebKit**: Safari-based rendering
 
 ### Thumbnail Generation Process
 
 1. **Content Filtering**: Only HTML content (`text/html` MIME type) is processed
-2. **Browser Launch**: Creates a headless browser instance with configured settings
+2. **Browser Launch**: A headless browser is started once, when the thumbnail job starts, and reused
 3. **Page Navigation**: Loads the target URL with specified timeout
 4. **Screenshot Capture**: Takes a full-page or viewport screenshot
 5. **Image Processing**: Resizes and crops the image to fit thumbnail dimensions
-6. **Resource Cleanup**: Safely closes browser resources with timeout protection
+6. **Resource Cleanup**: Deletes the temporary screenshot; the browser is closed when the job shuts down
 
 ## Architecture
 
@@ -125,27 +125,27 @@ The plugin supports three browser engines:
 
 ### Key Features
 
-- **Singleton Browser Management**: Efficient resource utilization
+- **Single Browser**: One browser instance is reused for all thumbnails
 - **Configurable Load States**: Wait for different page load conditions
-- **Background Resource Cleanup**: Non-blocking browser resource disposal
-- **Comprehensive Error Handling**: Robust error recovery and logging
+- **Resource Cleanup**: Each close runs in a separate thread with a timeout
+- **Error Handling**: Failures are logged and the document's thumbnail field is cleared
 
 ## Testing
 
-The project includes comprehensive test coverage:
+Run the tests:
 
 ```bash
 # Run all tests
 mvn test
 
 # Run tests with coverage report
-mvn test jacoco:report
+mvn jacoco:prepare-agent test jacoco:report
 ```
 
 ### Test Coverage
 
-- **CustomFessXpathTransformer**: 8 test cases covering MIME type filtering and edge cases
-- **PlaywrightThumbnailGenerator**: 18 test cases covering browser management, screenshot generation, and configuration
+- **CustomFessXpathTransformer**: MIME type filtering and edge cases
+- **PlaywrightThumbnailGenerator**: browser management, screenshot generation, and configuration
 
 ## Contributing
 
@@ -168,7 +168,7 @@ cd fess-thumbnail-playwright
 git clone https://github.com/codelibs/fess-parent.git
 cd fess-parent
 mvn install -Dgpg.skip=true
-cd ../fess-thumbnail-playwright
+cd ..
 
 # Build and test
 mvn clean compile
